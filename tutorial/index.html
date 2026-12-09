@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const savedScheme = localStorage.getItem('color-scheme');
+      if (savedScheme === 'light' || savedScheme === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+      }
+    } catch (_) {}
+  </script>
+  <title>CDISC Data Definition Specification (DDS) Interactive Walkthrough</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipToContent">Skip to main content</a>
+  <div id="scroll-progress" class="scroll-progress" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a href="#overview" class="brand-mark">
+        <svg class="brand-emblem" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+          <rect x="3" y="3" width="11" height="11" rx="2" fill="currentColor" opacity="0.22"></rect>
+          <rect x="3" y="3" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"></rect>
+          <rect x="18" y="3" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="2"></rect>
+          <rect x="10.5" y="18" width="11" height="11" rx="2" fill="currentColor"></rect>
+          <path d="M8.5 14v2.5h15V14M16 16.5V18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+        </svg>
+        <span class="brand-title" data-i18n="brandTitle">CDISC DDS Guide</span>
+      </a>
+
+      <nav class="header-links" aria-label="Quick chapters">
+        <a href="#overview" data-i18n="navOverview">Overview</a>
+        <a href="#rosetta" data-i18n="navRosetta">Rosetta Stone</a>
+        <a href="#anatomy" data-i18n="navAnatomy">Model Anatomy</a>
+        <a href="#structures" data-i18n="navStructures">Datasets &amp; Slices</a>
+        <a href="#profiles" data-i18n="navProfiles">DDS Profiles</a>
+        <a href="#quiz" data-i18n="navQuiz">Practice</a>
+      </nav>
+
+      <div class="header-controls">
+        <div class="lang-switch" role="radiogroup" aria-label="Language" data-i18n-aria="langLabel">
+          <button type="button" class="lang-option" role="radio" aria-checked="true" data-lang="en">EN</button>
+          <button type="button" class="lang-option" role="radio" aria-checked="false" data-lang="zh">中文</button>
+        </div>
+
+        <button type="button" id="theme-toggle" class="theme-toggle">
+          <span class="theme-branch theme-branch-to-dark">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+            </svg>
+            <span class="sr-only" data-i18n="themeToDark">Switch to dark theme</span>
+          </span>
+          <span class="theme-branch theme-branch-to-light">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <span class="sr-only" data-i18n="themeToLight">Switch to light theme</span>
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace-shell">
+    <aside class="sidebar-rail" aria-label="Walkthrough table of contents">
+      <div class="sidebar-sticky">
+        <p class="toc-label" data-i18n="tocHeading">Walkthrough chapters</p>
+        <nav class="toc-nav" id="toc-nav">
+          <a href="#overview"><span class="toc-num">1</span><span data-i18n="navOverview">Overview</span></a>
+          <a href="#rosetta"><span class="toc-num">2</span><span data-i18n="navRosetta">Rosetta Stone</span></a>
+          <a href="#anatomy"><span class="toc-num">3</span><span data-i18n="navAnatomy">Model Anatomy</span></a>
+          <a href="#structures"><span class="toc-num">4</span><span data-i18n="navStructures">Datasets &amp; Slices</span></a>
+          <a href="#lineage"><span class="toc-num">5</span><span data-i18n="navLineage">Lineage &amp; Methods</span></a>
+          <a href="#versioning"><span class="toc-num">6</span><span data-i18n="navVersioning">Versioning</span></a>
+          <a href="#profiles"><span class="toc-num">7</span><span data-i18n="navProfiles">DDS Profiles</span></a>
+          <a href="#quiz"><span class="toc-num">8</span><span data-i18n="navQuiz">Practice</span></a>
+        </nav>
+      </div>
+    </aside>
+
+    <main id="main-content" class="tutorial-stream">
+      <!-- CHAPTER 1: OVERVIEW -->
+      <section id="overview" class="chapter chapter-hero" tabindex="-1">
+        <div class="hero-header">
+          <h1 data-i18n="heroTitle">Learn the CDISC Data Definition Specification</h1>
+          <p class="hero-subtitle" data-i18n="heroSubtitle">An interactive walkthrough of the machine-readable metadata contract powering automated clinical research pipelines, cross-standard semantics, and strict implementation profiles.</p>
+          <div class="hero-cta-row">
+            <a href="#rosetta" class="primary-cta" data-i18n="heroAction">Start the walkthrough</a>
+          </div>
+        </div>
+
+        <div class="interactive-stage" id="pipeline-stage">
+          <div class="stage-header">
+            <h3 data-i18n="pipelineTitle">Click any stage to see how DDS connects the clinical data lifecycle</h3>
+            <p class="stage-note" data-i18n="pipelinePriorityNote">Phase 1 priority use cases in the DDS Charter: Define-XML, CRF/aCRF, Data Transfer Agreements (DTA), and Raw-to-SDTM conversions.</p>
+          </div>
+          <div class="svg-viewport">
+            <svg id="pipeline-svg" class="diagram-svg" viewBox="0 0 960 220" role="img" aria-label="Interactive clinical research pipeline diagram"></svg>
+          </div>
+          <div id="pipeline-detail" class="stage-inspector" aria-live="polite"></div>
+        </div>
+
+        <figure class="editorial-plate">
+          <img src="./assets/dds-blueprint-plate.jpg" alt="Architectural glass layers representing raw clinical capture, structured tabular definitions, and unified analytical outputs" width="1408" height="768" loading="eager">
+          <figcaption data-i18n="blueprintCaption">DDS provides a unified architectural blueprint connecting clinical study design, data collection, transformation, and regulatory submission.</figcaption>
+        </figure>
+
+        <div class="prose-block">
+          <h2 data-i18n="whatIsTitle">Why DDS exists</h2>
+          <p data-i18n="whatIsP1">Clinical data pipelines rely on metadata to describe variables, code lists, derivation rules, and traceability. Historically, this metadata was scattered across spreadsheets, proprietary scripts, and XML artifacts designed only for final submission review.</p>
+          <p data-i18n="whatIsP2">Developed under the CDISC 360i Program and authored in LinkML (model/dds.yaml), DDS is a version-controlled, JSON-native metadata contract. It explicitly defines both source and target datasets along with the declarative logic that transforms one into the other, without storing patient data itself.</p>
+          <ul class="body-list">
+            <li data-i18n="whatIsList1">Automation first: built primarily to drive end-to-end clinical data pipelines and secondarily to exchange study metadata.</li>
+            <li data-i18n="whatIsList2">Virtualization ready: references external files, APIs, or FHIR sources via Resource and DataService without forcing upfront ETL.</li>
+            <li data-i18n="whatIsList3">Future Define-JSON: positioned to evolve into a modern JSON submission standard complementing USDM, ODM, and Dataset-JSON.</li>
+            <li data-i18n="whatIsList4">AI-ready contracts: paired with strict DDS Profiles and SKILL.md guides so generative AI agents can implement deterministic pipelines.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CHAPTER 2: ROSETTA STONE -->
+      <section id="rosetta" class="chapter" tabindex="-1">
+        <div class="prose-block">
+          <h2 data-i18n="rosettaTitle">One metadata model acting as a Rosetta Stone</h2>
+          <p data-i18n="rosettaLead">DDS carries formal SKOS semantic mappings (exact, close, narrow, and related) directly inside its LinkML schema. Select any core DDS class below to inspect how it aligns with CDISC ODM, USDM, HL7 FHIR, OMOP CDM, SDMX Data Cubes, and W3C PROV/DCAT.</p>
+        </div>
+
+        <div class="interactive-stage">
+          <div class="control-bar">
+            <span class="control-label" data-i18n="rosettaSelectorLabel">Select a DDS concept to translate</span>
+            <div class="tablist" id="rosetta-tabs" role="tablist" focusgroup="tablist nomemory" aria-label="DDS core concepts"></div>
+          </div>
+
+          <div class="rosetta-grid">
+            <div class="svg-viewport">
+              <svg id="rosetta-svg" class="diagram-svg" viewBox="0 0 700 380" role="img" aria-label="Rosetta Stone cross-standard mapping hub diagram"></svg>
+            </div>
+            <div class="rosetta-panel" id="rosetta-detail" aria-live="polite"></div>
+          </div>
+
+          <div class="legend-strip">
+            <span class="legend-item"><span class="legend-swatch swatch-exact"></span><span data-i18n="rosettaMappingLegendExact">Exact match</span></span>
+            <span class="legend-item"><span class="legend-swatch swatch-close"></span><span data-i18n="rosettaMappingLegendClose">Close match</span></span>
+            <span class="legend-item"><span class="legend-swatch swatch-narrow"></span><span data-i18n="rosettaMappingLegendNarrow">Narrow match</span></span>
+            <span class="legend-item"><span class="legend-swatch swatch-related"></span><span data-i18n="rosettaMappingLegendRelated">Related match</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 3: MODEL ANATOMY -->
+      <section id="anatomy" class="chapter" tabindex="-1">
+        <div class="prose-block">
+          <h2 data-i18n="anatomyTitle">Explore the class and mixin architecture</h2>
+          <p data-i18n="anatomyLead">Rather than duplicating slots across dozens of classes, DDS composes reusable mixins into concrete classes rooted at MetaDataVersion (tree_root: true). Click any class in the architectural map to inspect its inheritance chain, attached mixins, core slots, and JSON representation.</p>
+        </div>
+
+        <div class="interactive-stage">
+          <div class="anatomy-layout">
+            <div class="svg-viewport">
+              <svg id="anatomy-svg" class="diagram-svg" viewBox="0 0 680 540" role="img" aria-label="Interactive DDS class hierarchy and mixin diagram"></svg>
+            </div>
+            <div class="anatomy-inspector" id="anatomy-inspector" aria-live="polite"></div>
+          </div>
+
+          <div class="callout-strip">
+            <h3 data-i18n="anatomyMixinGuideTitle">Core reusable mixins</h3>
+            <p data-i18n="anatomyMixinGuideText">Every GovernedElement automatically combines Identifiable (OID, uuid), Labelled (name, label, description, coding), and Governed (mandatory, owner, comments, wasDerivedFrom). Specialized mixins add formatting, ODM compliance, and profile conformance claims.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 4: DATASETS, VARIABLES & SLICES -->
+      <section id="structures" class="chapter" tabindex="-1">
+        <div class="prose-block">
+          <h2 data-i18n="structuresTitle">Model datasets, variables, and value-level slices</h2>
+          <p data-i18n="structuresLead">In DDS, a dataset such as SDTM Vital Signs (VS) is an ItemGroup containing Item definitions, an ordered keySequence, and a CDISC observationClass. When rules vary by test code (for example, SYSBP vs DIABP), DDS models value-level metadata recursively using ItemGroup.slices of type ValueList.</p>
+        </div>
+
+        <div class="callout-strip callout-accent">
+          <h3 data-i18n="structuresRuleBoxTitle">How applicableWhen evaluates WhereClauses</h3>
+          <p data-i18n="structuresRuleBoxBody">Remember the two-level Boolean rule defined in model/dds.yaml: multiple WhereClauses listed in applicableWhen are combined with OR logic, while multiple Conditions inside a single WhereClause are combined with AND logic.</p>
+        </div>
+
+        <div class="interactive-stage">
+          <div class="stage-header">
+            <h3 data-i18n="slicePlaygroundTitle">Interactive WhereClause and ValueList slice evaluator</h3>
+            <p class="stage-note" data-i18n="slicePlaygroundPrompt">Choose a clinical observation record to see which ValueList slice item activates:</p>
+          </div>
+
+          <div class="segmented-bar" id="slice-controls" role="radiogroup" aria-label="Sample clinical records"></div>
+
+          <div class="record-table-wrap" id="slice-record-preview"></div>
+
+          <div class="svg-viewport">
+            <svg id="slice-svg" class="diagram-svg" viewBox="0 0 920 310" role="img" aria-label="Boolean WhereClause and ValueList slice evaluation diagram"></svg>
+          </div>
+
+          <div id="slice-result" class="stage-inspector" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 5: LINEAGE & METHODS -->
+      <section id="lineage" class="chapter" tabindex="-1">
+        <div class="prose-block">
+          <h2 data-i18n="lineageTitle">Trace transformations from raw capture to analysis</h2>
+          <p data-i18n="lineageLead">DDS describes both source and target datasets plus the executable logic connecting them. Each derived Item links to an Origin (Collected, Derived, Assigned, Predecessor, or Protocol), optional SourceItem references, and a reusable Method containing FormalExpressions, Parameters, and ReturnValues.</p>
+        </div>
+
+        <div class="interactive-stage">
+          <div class="stage-header-split">
+            <h3 data-i18n="lineageDiagramTitle">Step through a Raw-to-SDTM-to-ADaM derivation chain</h3>
+            <div class="stepper-controls">
+              <button type="button" id="lineage-prev" class="step-btn" data-i18n="lineagePrev">Previous step</button>
+              <span id="lineage-counter" class="step-counter"></span>
+              <button type="button" id="lineage-next" class="step-btn" data-i18n="lineageNext">Next step</button>
+            </div>
+          </div>
+
+          <div class="svg-viewport">
+            <svg id="lineage-svg" class="diagram-svg" viewBox="0 0 920 210" role="img" aria-label="Raw EDC to SDTM to ADaM lineage diagram"></svg>
+          </div>
+
+          <div id="lineage-detail" class="lineage-detail" aria-live="polite"></div>
+
+          <div class="callout-strip">
+            <h3 data-i18n="lineageCosmosTitle">Semantic variable relationships (COSMoS)</h3>
+            <p data-i18n="lineageCosmosBody">Beyond derivations, the Relationship class links any two IdentifiableElements using standardized predicateTerm (such as IS_UNIT_FOR or IS_RESULT_OF) and linkingPhrase enums sourced from the CDISC COSMoS Biomedical Concept model.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 6: VERSIONING -->
+      <section id="versioning" class="chapter" tabindex="-1">
+        <div class="prose-block">
+          <h2 data-i18n="versioningTitle">Preserve regulatory audit trails with copy-and-link</h2>
+          <p data-i18n="versioningLead">Traditional metadata repositories rely on live inheritance hierarchies, where updating a shared standard can silently alter older studies. DDS adopts a copy-and-link snapshot model inspired by Git commits and Docker layers: each MetaDataVersion is a complete, immutable snapshot linking back to its sources via wasDerivedFrom.</p>
+        </div>
+
+        <div class="interactive-stage">
+          <div class="version-toggle-bar">
+            <label class="switch-label" for="version-sim-toggle">
+              <input type="checkbox" id="version-sim-toggle" class="native-switch">
+              <span class="switch-track" aria-hidden="true"></span>
+              <span data-i18n="versioningToggleLabel">Simulate publishing CDISC Standard v2.0</span>
+            </label>
+            <span id="version-sim-state" class="sim-state-text"></span>
+          </div>
+
+          <div class="version-compare-grid">
+            <div class="compare-pane">
+              <h3 data-i18n="versioningTradTitle">Traditional live inheritance</h3>
+              <svg id="version-trad-svg" class="diagram-svg" viewBox="0 0 420 250" role="img" aria-label="Traditional live inheritance diagram"></svg>
+              <p id="version-trad-status" class="compare-status"></p>
+            </div>
+            <div class="compare-pane">
+              <h3 data-i18n="versioningDdsTitle">DDS copy-and-link snapshots</h3>
+              <svg id="version-dds-svg" class="diagram-svg" viewBox="0 0 420 250" role="img" aria-label="DDS copy-and-link snapshot diagram"></svg>
+              <p id="version-dds-status" class="compare-status"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 7: PROFILES (DDS-P) -->
+      <section id="profiles" class="chapter" tabindex="-1">
+        <div class="prose-block">
+          <h2 data-i18n="profilesTitle">Carve strict contracts with DDS Profiles</h2>
+          <p data-i18n="profilesLead">Because the base DDS model covers ODM, SDMX cubes, FHIR, and Data Products, implementers build against a smaller, stricter DDS Profile (DDS-P). Modeled after HL7 FHIR profiling, authors maintain a concise differential schema and resolve it into a self-contained snapshot via deterministic rules R1 through R7.</p>
+        </div>
+
+        <figure class="editorial-plate">
+          <img src="./assets/dds-profile-prism.jpg" alt="Light ribbons entering a crystal prism and emerging as four focused parallel beams symbolizing DDS Profiles" width="1408" height="768" loading="lazy">
+          <figcaption data-i18n="prismCaption">A DDS Profile refracts the broad base specification into compact, unambiguous contracts tailored to Define-XML, CRF/aCRF, DTA, or Raw-to-SDTM pipelines.</figcaption>
+        </figure>
+
+        <div class="callout-strip callout-accent">
+          <h3 data-i18n="profilesRuleTitle">The subset-plus-extensions conformance rule</h3>
+          <p data-i18n="profilesRuleBody">Any valid profile instance must still validate against the base DDS model once declared extension slots (annotated with dds.profile.extension: true in the profile namespace) are stripped. Profiles may only tighten constraints, never loosen them.</p>
+        </div>
+
+        <div class="interactive-stage">
+          <div class="stage-header">
+            <h3 data-i18n="labTitle">Interactive Define-XML profile resolver (R1 to R7 simulator)</h3>
+            <p class="stage-note" data-i18n="labPrompt">Toggle differential rules below to observe reachability pruning (R6) and tightening validation (R5):</p>
+          </div>
+
+          <div class="profile-lab-grid">
+            <div class="profile-rules-col" id="profile-rules-list"></div>
+            <div class="profile-visual-col">
+              <p class="sub-caption" data-i18n="labReachableTitle">Snapshot class reachability</p>
+              <div class="svg-viewport">
+                <svg id="profile-svg" class="diagram-svg" viewBox="0 0 500 280" role="img" aria-label="Profile snapshot reachability graph"></svg>
+              </div>
+              <div id="profile-status-banner" class="status-banner" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <div class="profile-tabs-wrap">
+            <div class="tablist" id="profile-output-tabs" role="tablist" focusgroup="tablist nomemory" aria-label="Profile resolver output views">
+              <button type="button" role="tab" id="tab-yaml" aria-selected="true" focusgroupstart data-i18n="labSchemaTab">Differential YAML</button>
+              <button type="button" role="tab" id="tab-schema" aria-selected="false" data-i18n="labJsonTab">Closed JSON Schema effect</button>
+            </div>
+            <div role="tabpanel" id="panel-yaml" aria-labelledby="tab-yaml" tabindex="0">
+              <div class="tabpanel-inner">
+                <pre class="code-block"><code id="profile-yaml-out"></code></pre>
+              </div>
+            </div>
+            <div role="tabpanel" id="panel-schema" aria-labelledby="tab-schema" hidden="until-found">
+              <div class="tabpanel-inner">
+                <div id="profile-schema-out" class="schema-effects-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHAPTER 8: PRACTICE & WORKFLOW -->
+      <section id="quiz" class="chapter" tabindex="-1">
+        <div class="prose-block">
+          <h2 data-i18n="quizTitle">Check your understanding</h2>
+          <p data-i18n="quizLead">Apply what you learned across six practical DDS scenarios covering schemas, Boolean logic, provenance, versioning, and profiling rules.</p>
+        </div>
+
+        <div class="interactive-stage">
+          <div class="quiz-header">
+            <div class="quiz-progress-meta">
+              <span data-i18n="quizScoreLabel">Progress</span>:
+              <strong id="quiz-score" class="tabular-num">0 / 6</strong>
+            </div>
+            <button type="button" id="quiz-reset" class="text-action-btn" data-i18n="quizReset">Reset quiz</button>
+          </div>
+          <div id="quiz-container" class="quiz-list"></div>
+        </div>
+
+        <div class="prose-block cli-section">
+          <h2 data-i18n="cliTitle">Repository workflow commands</h2>
+          <p data-i18n="cliLead">Use these Makefile targets and Python tools directly inside your local DataExchange-DDS clone to validate changes, generate schemas, and resolve profiles.</p>
+          <div id="cli-list" class="cli-list"></div>
+        </div>
+
+        <footer class="site-footer">
+          <p data-i18n="footerLicense">Content based on CDISC Data Definition Specification (DataExchange-DDS) under CC-BY-4.0 and MIT licenses.</p>
+        </footer>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
