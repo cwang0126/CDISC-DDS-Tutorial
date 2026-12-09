@@ -9,6 +9,7 @@ data contract for the metadata that drives automation in clinical research data 
 part of the [CDISC 360i Program](https://github.com/cdisc-org/360i).
 
 📖 **Model documentation:** [cdisc-org.github.io/DataExchange-DDS](https://cdisc-org.github.io/DataExchange-DDS/)
+🎓 **Interactive Tutorial:** See [Tutorial Guide](#tutorial-guide) (`tutorial/`) for the bilingual (EN/中文) interactive walkthrough.
 
 ## What is DDS?
 
@@ -93,6 +94,35 @@ analysis visualization, and dataset specializations with surrogates.
 | `images/`        | Images referenced by other files |
 | `src/js/`        | JavaScript assets for the documentation site |
 | `HowTos/`        | Contributor how-to guides |
+| `tutorial/`      | Interactive bilingual (English / Chinese) web walkthrough tutorial with SVG diagrams and labs |
+
+## Tutorial Guide
+
+The [`tutorial/`](tutorial/) directory contains a self-contained, interactive web walkthrough designed to help learners understand the CDISC Data Definition Specification (DDS) through hands-on diagrams and simulations.
+
+### Features
+
+- **Bilingual Switch (`EN | 中文`)**: Toggle seamlessly between English and Chinese across all prose, interactive diagrams, JSON/YAML annotations, and quiz explanations.
+- **Light / Dark Color Theme**: Click the sun/moon icon in the top-right header to switch between Light and Dark themes (defaults to your system color preference).
+- **Interactive Diagrams & Hands-On Labs**:
+  1. **Overview & Clinical Lifecycle Blueprint**: Click through the 6 stages from Protocol/USDM and CRF/aCRF to Raw/DTA, SDTM, ADaM/ARD, and Define-XML/JSON.
+  2. **Semantic Rosetta Stone**: Inspect SKOS mappings (`exact`, `close`, `narrow`, `related`) across CDISC ODM, USDM, HL7 FHIR, OMOP CDM, SDMX/RDF Cube, and DPROD/DCAT/PROV.
+  3. **Model Anatomy & Mixin Explorer**: Click core DDS classes (`MetaDataVersion`, `ItemGroup`, `Item`, `CodeList`, `Method`, `WhereClause`, `Condition`, `Origin`, `ReifiedConcept`, `DataStructureDefinition`, `DataProduct`) to inspect inheritance, mixins, slots, and JSON examples.
+  4. **Datasets, Variables & Value-Level Slices**: Test clinical records against a live `WhereClause` (`AND`) and `applicableWhen` (`OR`) evaluator for `ItemGroup.slices`.
+  5. **Lineage & Transformations**: Step through a Raw EDC → `Method`/`FormalExpression` → SDTM → ADaM provenance chain.
+  6. **Copy-and-Link Versioning**: Simulate a `Standard v2.0` release to compare live inheritance against DDS immutable snapshots (`wasDerivedFrom`).
+  7. **DDS Profiles (DDS-P) Resolver Lab (R1–R7)**: Toggle Define-XML differential rules to observe R6 reachability pruning, declared extensions, and R5 illegal loosening errors.
+  8. **Practice Quiz & CLI Reference**: Six scenario-based questions plus one-click copyable repository workflow commands.
+
+### Running the Tutorial Locally
+
+Because the tutorial uses native browser ES modules (`app.js` importing `data.js`), serve the `tutorial/` folder over HTTP rather than opening `index.html` directly via `file://`:
+
+```bash
+python3 -m http.server 8789 --directory tutorial
+```
+
+Then open [http://127.0.0.1:8789/](http://127.0.0.1:8789/) in your browser. No Node build step or external runtime dependencies are required.
 
 ## Getting Started
 
